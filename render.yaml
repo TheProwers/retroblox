@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: retroblox
+    runtime: node
+    plan: free
+    region: frankfurt        # cámbiala si tus jugadores están en América (oregon, ohio, virginia…)
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL    # la cadena de conexión de Neon (la pegas tú en Render)
+        sync: false
+      - key: JWT_SECRET      # se genera sola
+        generateValue: true
