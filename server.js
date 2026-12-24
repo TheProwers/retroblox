@@ -210,6 +210,12 @@ const RPC = {
   },
   async rb_reward(c, { p_kind }) {
     await checkPv(c.uid, c.pv);
+    if (p_kind === 'hotel') {                 // Hotel Ofuda: +10, como mucho una vez cada 90 s
+      const h = await q("update rb_users set wallet=wallet+10, last_hotel_at=now() where id=$1 and (last_hotel_at is null or last_hotel_at < now() - interval '90 seconds') returning wallet", [c.uid]);
+      if (h.rows.length) return { wallet: h.rows[0].wallet, gained: 10 };
+      const w = await q('select wallet from rb_users where id=$1', [c.uid]);
+      return { wallet: w.rows[0] ? w.rows[0].wallet : 0, gained: 0 };
+    }
     if (p_kind !== 'obby') throw new HttpError('Recompensa desconocida');
     const r = await q("update rb_users set wallet=wallet+3, last_reward_at=now() where id=$1 and (last_reward_at is null or last_reward_at < now() - interval '60 seconds') returning wallet", [c.uid]);
     if (r.rows.length) return { wallet: r.rows[0].wallet, gained: 3 };
